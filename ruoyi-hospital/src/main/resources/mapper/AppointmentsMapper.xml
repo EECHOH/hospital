@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.mapper.AppointmentsMapper">
+
+    <resultMap type="Appointments" id="AppointmentsResult">
+        <result property="appointmentId"    column="appointment_id"    />
+        <result property="patientName"    column="patient_name"    />
+        <result property="idCard"    column="id_card"    />
+        <result property="hospitalId" column="hospital_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="doctorId" column="doctor_id"/>
+        <result property="doctorName"    column="doctor_Name"    />
+        <result property="hospitalName"    column="hospital_name"    />
+        <result property="deptName"    column="dept_name"    />
+        <result property="timeSlot"    column="time_slot"    />
+        <result property="cancelReason"    column="cancel_reason"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectAppointmentsVo">
+        select appointment_id, patient_name, id_card, doctor_id, hospital_id, dept_id, time_slot, cancel_reason, create_time, update_time from appointments
+    </sql>
+
+    <select id="selectAppointmentsList" parameterType="Appointments" resultMap="AppointmentsResult">
+        select
+        a.*,
+        d.doctor_name,
+        h.hospital_name,
+        de.dept_name
+        from appointments a
+        left join doctors d on a.doctor_id = d.doctor_id
+        left join hospitals h on a.hospital_id = h.hospital_id
+        left join departments de on a.dept_id = de.dept_id
+        <where>
+            <if test="patientName != null  and patientName != ''"> and patient_name like concat('%', #{patientName}, '%')</if>
+            <if test="idCard != null  and idCard != ''"> and id_card = #{idCard}</if>
+            <if test="doctorName != null  and doctorName != ''"> and d.doctor_name like concat('%', #{doctorName}, '%')</if>
+            <if test="hospitalName != null  and hospitalName != ''"> and h.hospital_name like concat('%', #{hospitalName}, '%')</if>
+            <if test="deptName != null  and deptName != ''"> and de.dept_name like concat('%', #{deptName}, '%')</if>
+            <if test="timeSlot != null  and timeSlot != ''"> and time_slot = #{timeSlot}</if>
+            <if test="cancelReason != null  and cancelReason != ''"> and cancel_reason = #{cancelReason}</if>
+        </where>
+    </select>
+    <select id="selectAppointmentsByAppointmentId" parameterType="String" resultMap="AppointmentsResult">
+        select
+        a.*,
+        d.doctor_name,
+        h.hospital_name,
+        de.dept_name
+        from appointments a
+        left join doctors d on a.doctor_id = d.doctor_id
+        left join hospitals h on a.hospital_id = h.hospital_id
+        left join departments de on a.dept_id = de.dept_id
+        where a.appointment_id = #{appointmentId}
+    </select>
+
+    <insert id="insertAppointments" parameterType="Appointments">
+        insert into appointments
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="appointmentId != null">appointment_id,</if>
+            <if test="patientName != null and patientName != ''">patient_name,</if>
+            <if test="idCard != null and idCard != ''">id_card,</if>
+            <!-- 只存储ID字段 -->
+            <if test="doctorId != null">doctor_id,</if>
+            <if test="hospitalId != null">hospital_id,</if>
+            <if test="deptId != null">dept_id,</if>
+            <if test="timeSlot != null and timeSlot != ''">time_slot,</if>
+            <if test="cancelReason != null">cancel_reason,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="appointmentId != null">#{appointmentId},</if>
+            <if test="patientName != null and patientName != ''">#{patientName},</if>
+            <if test="idCard != null and idCard != ''">#{idCard},</if>
+            <!-- 传递ID参数 -->
+            <if test="doctorId != null">#{doctorId},</if>
+            <if test="hospitalId != null">#{hospitalId},</if>
+            <if test="deptId != null">#{deptId},</if>
+            <if test="timeSlot != null and timeSlot != ''">#{timeSlot},</if>
+            <if test="cancelReason != null">#{cancelReason},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateAppointments" parameterType="Appointments">
+        update appointments
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="patientName != null and patientName != ''">patient_name = #{patientName},</if>
+            <if test="idCard != null and idCard != ''">id_card = #{idCard},</if>
+            <!-- 只更新ID字段 -->
+            <if test="doctorId != null">doctor_id = #{doctorId},</if>
+            <if test="hospitalId != null">hospital_id = #{hospitalId},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="timeSlot != null and timeSlot != ''">time_slot = #{timeSlot},</if>
+            <if test="cancelReason != null">cancel_reason = #{cancelReason},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where appointment_id = #{appointmentId}
+    </update>
+
+    <delete id="deleteAppointmentsByAppointmentId" parameterType="String">
+        delete from appointments where appointment_id = #{appointmentId}
+    </delete>
+
+    <delete id="deleteAppointmentsByAppointmentIds" parameterType="String">
+        delete from appointments where appointment_id in
+        <foreach item="appointmentId" collection="array" open="(" separator="," close=")">
+            #{appointmentId}
+        </foreach>
+    </delete>
+</mapper>
